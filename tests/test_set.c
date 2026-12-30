@@ -1,5 +1,6 @@
 #define OPENCSTL_TRACER
-#include "opencstl/opencstl.h"
+#include <math.h>
+#include "opencstl.h"
 #include "unity.h"
 
 void setUp(void) {}

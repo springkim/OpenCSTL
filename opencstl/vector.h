@@ -35,13 +35,17 @@
 // the use of this software, even if advised of the possibility of such damage.
 //
 #pragma once
+
 #if !defined(HG_9E8754DD9A49BFB68F50F019AB05A8FACAD743956E7DC006E932CADE5A4E76C5_H)
 #define HG_9E8754DD9A49BFB68F50F019AB05A8FACAD743956E7DC006E932CADE5A4E76C5_H
+#include "defines.h"
+#include "error.h"
 #include "zalloc.h"
 #include "van_emde_boas_tree.h"
 #include "swap.h"
 #include "utility.h"
 #include "compare.h"
+#include "verify.h"
 // ██╗░░░██╗███████╗░█████╗░████████╗░█████╗░██████╗░
 // ██║░░░██║██╔════╝██╔══██╗╚══██╔══╝██╔══██╗██╔══██╗
 // ╚██╗░██╔╝█████╗░░██║░░╚═╝░░░██║░░░██║░░██║██████╔╝
@@ -135,10 +139,7 @@ OPENCSTL_FUNC void __cstl_vector_push_back(void **container, void *value) {
     }
 #endif
     if (length == capacity) {
-        bool init = false;
-        if (iveb == NULL) {
-            init = true;
-        } else {
+        if (iveb != NULL) {
             iveb_erase(iveb, *container);
         }
         size_type64 new_capaciy = get_new_capacity((int) capacity);
@@ -185,7 +186,7 @@ OPENCSTL_FUNC void __cstl_vector_insert(void **container, void *iter, size_type6
         value = &valuef;
     }
 #endif
-    if (length + N >= capacity) {
+    if (N > capacity - length) {
         iveb_erase(iveb, *container);
         size_type64 new_capaciy = get_new_capacity((int) (capacity + N));
         void *b = realloc((char *) *container - header_sz, header_sz + new_capaciy * type_size);

@@ -69,12 +69,18 @@ static double ttime(void) {
 #include <time.h>
 #include <errno.h>
 
+
 static void tsleep(double ms) {
+
+#if defined(__MINGW32__) && defined(__aarch64__)
+    Sleep((DWORD)(ms + 0.5));
+#else
     struct timespec req, rem;
     req.tv_sec = (time_t) (ms / 1000.0);
     req.tv_nsec = (long) ((ms - (double) req.tv_sec * 1000.0) * 1000000.0);
     while (nanosleep(&req, &rem) == -1 && errno == EINTR)
         req = rem; /* 남은 시간만큼 다시 대기 */
+#endif
 }
 
 static double ttime(void) {

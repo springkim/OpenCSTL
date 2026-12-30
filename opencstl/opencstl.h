@@ -125,7 +125,7 @@ extern "C" {
 #include "version.h"
 #include "bitset.h"
 
-#include "string.h"
+#include "strings.h"
 #include "glob.h"
 #include "msg.h"
 #include "json.h"

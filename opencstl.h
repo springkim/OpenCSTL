@@ -394,33 +394,33 @@ static void cpu_pin(void) {
 
     pthread_set_qos_class_self_np(QOS_CLASS_USER_INITIATED, 0);
 
-//     thread_affinity_policy_data_t affinity = {1};
-//     thread_policy_set(
-//         mach_thread_self(),
-//         THREAD_AFFINITY_POLICY,
-//         (thread_policy_t) & affinity,
-//         THREAD_AFFINITY_POLICY_COUNT
-//     );
-//
-//     mach_timebase_info_data_t tb;
-//     mach_timebase_info(&tb);
-//
-// #define NS_TO_MACH(ns) ((uint64_t)(ns) * tb.denom / tb.numer)
-//
-//     thread_time_constraint_policy_data_t rt;
-//     rt.period = 0;
-//     rt.computation = NS_TO_MACH(500000000);
-//     rt.constraint = NS_TO_MACH(500000000);
-//     rt.preemptible = 0;
-//
-//     thread_policy_set(
-//         mach_thread_self(),
-//         THREAD_TIME_CONSTRAINT_POLICY,
-//         (thread_policy_t) & rt,
-//         THREAD_TIME_CONSTRAINT_POLICY_COUNT
-//     );
-//
-// #undef NS_TO_MACH
+    thread_affinity_policy_data_t affinity = {1};
+    thread_policy_set(
+        mach_thread_self(),
+        THREAD_AFFINITY_POLICY,
+        (thread_policy_t) & affinity,
+        THREAD_AFFINITY_POLICY_COUNT
+    );
+
+    mach_timebase_info_data_t tb;
+    mach_timebase_info(&tb);
+
+#define NS_TO_MACH(ns) ((uint64_t)(ns) * tb.denom / tb.numer)
+
+    thread_time_constraint_policy_data_t rt;
+    rt.period = 0;
+    rt.computation = NS_TO_MACH(500000000);
+    rt.constraint = NS_TO_MACH(500000000);
+    rt.preemptible = 0;
+
+    thread_policy_set(
+        mach_thread_self(),
+        THREAD_TIME_CONSTRAINT_POLICY,
+        (thread_policy_t) & rt,
+        THREAD_TIME_CONSTRAINT_POLICY_COUNT
+    );
+
+#undef NS_TO_MACH
 #endif
 }
 #endif
@@ -4719,8 +4719,27 @@ OPENCSTL_FUNC void *__cstl_deque_upper_bound(void **container, void *value, CSTL
 // or tort (including negligence or otherwise) arising in any way out of
 // the use of this software, even if advised of the possibility of such damage.
 //
+
 #if !defined(HG_9E8754DD9A49BFB68F50F019AB05A8FACAD743956E7DC006E932CADE5A4E76C5_H)
 #define HG_9E8754DD9A49BFB68F50F019AB05A8FACAD743956E7DC006E932CADE5A4E76C5_H
+// [already included: defines.h]
+
+// ==============================================================================
+// BEGIN  error.h                        (depth 2)
+// ==============================================================================
+
+//
+// Created by spring on 4/21/2026.
+//
+#ifndef HG_1740BDEFDA9F87F5386C4453246ADCC0B8D70654F2B438200698CBD2B93E7BC5_H
+#define HG_1740BDEFDA9F87F5386C4453246ADCC0B8D70654F2B438200698CBD2B93E7BC5_H
+// [already included: defines.h]
+// [already included: types.h]
+#endif
+
+// ==============================================================================
+// END    error.h
+// ==============================================================================
 // [already included: zalloc.h]
 // [already included: van_emde_boas_tree.h]
 
@@ -4904,6 +4923,7 @@ static int get_new_capacity(int _capacity) {
 // END    utility.h
 // ==============================================================================
 // [already included: compare.h]
+// [already included: verify.h]
 // ██╗░░░██╗███████╗░█████╗░████████╗░█████╗░██████╗░
 // ██║░░░██║██╔════╝██╔══██╗╚══██╔══╝██╔══██╗██╔══██╗
 // ╚██╗░██╔╝█████╗░░██║░░╚═╝░░░██║░░░██║░░██║██████╔╝
@@ -4997,10 +5017,7 @@ OPENCSTL_FUNC void __cstl_vector_push_back(void **container, void *value) {
     }
 #endif
     if (length == capacity) {
-        bool init = false;
-        if (iveb == NULL) {
-            init = true;
-        } else {
+        if (iveb != NULL) {
             iveb_erase(iveb, *container);
         }
         size_type64 new_capaciy = get_new_capacity((int) capacity);
@@ -5047,7 +5064,7 @@ OPENCSTL_FUNC void __cstl_vector_insert(void **container, void *iter, size_type6
         value = &valuef;
     }
 #endif
-    if (length + N >= capacity) {
+    if (N > capacity - length) {
         iveb_erase(iveb, *container);
         size_type64 new_capaciy = get_new_capacity((int) (capacity + N));
         void *b = realloc((char *) *container - header_sz, header_sz + new_capaciy * type_size);
@@ -5424,23 +5441,7 @@ OPENCSTL_FUNC void *__cstl_vector_upper_bound(void **container, void *value, CST
 //
 #if !defined(HG_5156027AD67B4229552AAACCEBBEBDC8AAC97A5894150589FA4F1E3FCD89942C_H)
 #define HG_5156027AD67B4229552AAACCEBBEBDC8AAC97A5894150589FA4F1E3FCD89942C_H
-
-// ==============================================================================
-// BEGIN  error.h                        (depth 2)
-// ==============================================================================
-
-//
-// Created by spring on 4/21/2026.
-//
-#ifndef HG_1740BDEFDA9F87F5386C4453246ADCC0B8D70654F2B438200698CBD2B93E7BC5_H
-#define HG_1740BDEFDA9F87F5386C4453246ADCC0B8D70654F2B438200698CBD2B93E7BC5_H
-// [already included: defines.h]
-// [already included: types.h]
-#endif
-
-// ==============================================================================
-// END    error.h
-// ==============================================================================
+// [already included: error.h]
 // [already included: zalloc.h]
 
 #define cstl_list(TYPE)		__cstl_list(sizeof(TYPE),#TYPE)
@@ -5811,15 +5812,15 @@ OPENCSTL_FUNC void __cstl_list_swap_data(void *a, void *b, size_type64 n) {
 }
 
 OPENCSTL_FUNC void *__cstl_list_mid_node(void *low, void *high) {
-    void *slow = low;
-    void *fast = low;
-    while (fast != high) {
-        fast = (void *) OPENCSTL_NIDX(&fast, -1);
-        if (fast == high) { break; }
-        fast = (void *) OPENCSTL_NIDX(&fast, -1);
-        slow = (void *) OPENCSTL_NIDX(&slow, -1);
+    void *turtle = low;
+    void *rabbit = low;
+    while (rabbit != high) {
+        rabbit = (void *) OPENCSTL_NIDX(&rabbit, -1);
+        if (rabbit == high) { break; }
+        rabbit = (void *) OPENCSTL_NIDX(&rabbit, -1);
+        turtle = (void *) OPENCSTL_NIDX(&turtle, -1);
     }
-    return slow;
+    return turtle;
 }
 
 OPENCSTL_FUNC void __cstl_list_median_of_three(void *low, void *high, size_type64 type_size,
@@ -9102,15 +9103,21 @@ inline uint64_t random_device(void) {
 // [already included: crossplatform.h]
 #include <stdio.h>
 
+#if defined(OCSTL_OS_WINDOWS) && (defined(OCSTL_CC_MSVC) || defined(OCSTL_CC_TCC) || \
+    defined(OCSTL_CC_CLANG) || defined(OCSTL_CC_POCC) || defined(OCSTL_CC_NVCC))
 
-#if defined(OCSTL_OS_WINDOWS) && (defined(OCSTL_CC_MSVC) || defined(OCSTL_CC_TCC) ||defined(OCSTL_CC_CLANG) || defined(OCSTL_CC_POCC) || defined(OCSTL_CC_NVCC))
-
-#if defined(OCSTL_CC_TCC) || defined(OCSTL_CC_POCC) || defined(OCSTL_CC_NVCC) || defined(OCSTL_CC_CLANG)
-#include <windows.h>
-#else
+#if defined(OCSTL_CC_MSVC)
 #include <winnt.h>
 #include <profileapi.h>
+#include <synchapi.h>
+#else
+#include <windows.h>
 #endif
+
+
+static void tsleep(double ms) {
+    Sleep((DWORD)(ms + 0.5));
+}
 static double ttime(void) {
     LARGE_INTEGER freq, counter;
     QueryPerformanceFrequency(&freq);
@@ -9118,29 +9125,55 @@ static double ttime(void) {
     return (double) counter.QuadPart * 1000.0 / (double) freq.QuadPart;
 }
 
-#elif defined(__MINGW32__) || defined(__MINGW64__) || defined(__GNUC__) || defined(__TINYC__)
+#else  /* MinGW / GCC / TinyC / 기타 POSIX */
 
 #include <sys/time.h>
 #include <time.h>
+#include <errno.h>
 
-static double ttime(void) {
-    struct timeval tv;
-    gettimeofday(&tv, NULL);
-    return (double) tv.tv_sec * 1000.0 + (double) tv.tv_usec / 1000.0;
-}
 
+static void tsleep(double ms) {
+
+#if defined(__MINGW32__) && defined(__aarch64__)
+    Sleep((DWORD)(ms + 0.5));
 #else
-//#error Unsupported compiler/platform
-#include <sys/time.h>
-#include <time.h>
+    struct timespec req, rem;
+    req.tv_sec = (time_t) (ms / 1000.0);
+    req.tv_nsec = (long) ((ms - (double) req.tv_sec * 1000.0) * 1000000.0);
+    while (nanosleep(&req, &rem) == -1 && errno == EINTR)
+        req = rem; /* 남은 시간만큼 다시 대기 */
+#endif
+}
 
 static double ttime(void) {
     struct timeval tv;
     gettimeofday(&tv, NULL);
     return (double) tv.tv_sec * 1000.0 + (double) tv.tv_usec / 1000.0;
 }
+
 #endif
 
+
+// ░█████╗░██╗░░██╗██████╗░░█████╗░███╗░░██╗░█████╗░
+// ██╔══██╗██║░░██║██╔══██╗██╔══██╗████╗░██║██╔══██╗
+// ██║░░╚═╝███████║██████╔╝██║░░██║██╔██╗██║██║░░██║
+// ██║░░██╗██╔══██║██╔══██╗██║░░██║██║╚████║██║░░██║
+// ╚█████╔╝██║░░██║██║░░██║╚█████╔╝██║░╚███║╚█████╔╝
+// ░╚════╝░╚═╝░░╚═╝╚═╝░░╚═╝░╚════╝░╚═╝░░╚══╝░╚════╝░
+
+typedef double (*ttime_func)(void);
+
+typedef void (*sleep_func)(double);
+
+typedef struct CHRONO {
+    ttime_func now;
+    sleep_func sleep;
+} CHRONO;
+
+static CHRONO chrono = {
+    ttime,
+    tsleep,
+};
 
 #endif
 
@@ -9460,7 +9493,9 @@ static char *__cstl_join(char *path1, char *path2) {
         return ret;
     }
     bool need_sep = !__cstl_is_sep(path1[l1 - 1]);
-    size_type64 total = l1 + (need_sep ? 1 : 0) + l2;
+    size_type64 sep = need_sep ? 1 : 0;
+    if (l1 > (size_type64)-1 - sep - l2 - 1) { return NULL; }
+    size_type64 total = l1 + sep + l2;
     char *ret = (char *) malloc(total + 1);
     memcpy(ret, path1, l1);
     size_type64 pos = l1;
@@ -9935,21 +9970,30 @@ static void msort(void *base, size_type64 number, size_type64 width, CSTL_COMPAR
     if (number < 2) { return; }
     char *arr = (char *) base;
     size_type64 sz = width;
-    { size_type64 i; for (i = 0; i < number; i += MSORT_ISORT_THRESH) {
-        size_type64 blk = number - i;
-        if (blk > MSORT_ISORT_THRESH) { blk = MSORT_ISORT_THRESH; }
-        isort(arr + i * sz, blk, sz, compare);
-    } }
+    {
+        size_type64 i;
+        for (i = 0; i < number; i += MSORT_ISORT_THRESH) {
+            size_type64 blk = number - i;
+            if (blk > MSORT_ISORT_THRESH) { blk = MSORT_ISORT_THRESH; }
+            isort(arr + i * sz, blk, sz, compare);
+        }
+    }
     char *buf = (char *) calloc(((number + 1) / 2), sz);
     if (!buf) { return; }
-    { size_type64 mb; for (mb = MSORT_ISORT_THRESH; mb < number; mb *= 2) {
-        { size_type64 i; for (i = 0; i + mb < number; i += 2 * mb) {
-            size_type64 len1 = mb;
-            size_type64 len2 = number - i - mb;
-            if (len2 > mb) { len2 = mb; }
-            msort_merge(arr + i * sz, len1, len2, sz, compare, buf);
-        } }
-    } }
+    {
+        size_type64 mb;
+        for (mb = MSORT_ISORT_THRESH; mb < number; mb *= 2) {
+            {
+                size_type64 i;
+                for (i = 0; i + mb < number; i += 2 * mb) {
+                    size_type64 len1 = mb;
+                    size_type64 len2 = number - i - mb;
+                    if (len2 > mb) { len2 = mb; }
+                    msort_merge(arr + i * sz, len1, len2, sz, compare, buf);
+                }
+            }
+        }
+    }
     free(buf);
 }
 
@@ -12307,11 +12351,12 @@ OPENCSTL_FUNC int _cstl_is_sorted(void *container, void *_cmp) {
 // or tort (including negligence or otherwise) arising in any way out of
 // the use of this software, even if advised of the possibility of such damage.
 //
+
 #if !defined(HG_3282159A01880257F6A4E53AEC354ACB6F7CF5BC34243136D0AE684B74FB1426_H)
 #define HG_3282159A01880257F6A4E53AEC354ACB6F7CF5BC34243136D0AE684B74FB1426_H
 // [already included: crossplatform.h]
-
-static char *OPENCSTL_VERSION = "v1.4.2";
+#include <stdio.h>
+static char *OPENCSTL_VERSION = "v1.4.3";
 
 static char *opencstl_version(void) {
     return OPENCSTL_VERSION;
@@ -12698,7 +12743,7 @@ static __BITSET bitset = {
 
 
 // ==============================================================================
-// BEGIN  string.h                       (depth 1)
+// BEGIN  strings.h                      (depth 1)
 // ==============================================================================
 
 //
@@ -13137,7 +13182,7 @@ static __STRING string = {
 #endif
 
 // ==============================================================================
-// END    string.h
+// END    strings.h
 // ==============================================================================
 
 // ==============================================================================

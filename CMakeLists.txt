@@ -14,7 +14,7 @@ if (CMAKE_C_COMPILER MATCHES "tcc")
     set(CMAKE_SHARED_LINKER_FLAGS "")
 endif ()
 
-set(CMAKE_C_STANDARD 99)
+set(CMAKE_C_STANDARD 23)
 #set(CMAKE_CXX_STANDARD 17)
 
 
@@ -155,6 +155,7 @@ foreach (_t IN ITEMS
             tests/unity/unity.c
             ${OPENCSTL_TEST_EXTRA_SOURCES})
     target_include_directories(${_t} PRIVATE ${CMAKE_SOURCE_DIR} tests/unity)
+    target_include_directories(${_t} PRIVATE ${CMAKE_SOURCE_DIR} opencstl)
     target_compile_definitions(${_t} PRIVATE UNITY_INCLUDE_DOUBLE)
     if (MSVC)
         target_compile_options(${_t} PRIVATE /utf-8)

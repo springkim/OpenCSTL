@@ -34,11 +34,12 @@
 // or tort (including negligence or otherwise) arising in any way out of
 // the use of this software, even if advised of the possibility of such damage.
 //
+
 #if !defined(HG_3282159A01880257F6A4E53AEC354ACB6F7CF5BC34243136D0AE684B74FB1426_H)
 #define HG_3282159A01880257F6A4E53AEC354ACB6F7CF5BC34243136D0AE684B74FB1426_H
 #include "crossplatform.h"
-
-static char *OPENCSTL_VERSION = "v1.4.2";
+#include <stdio.h>
+static char *OPENCSTL_VERSION = "v1.4.3";
 
 static char *opencstl_version(void) {
     return OPENCSTL_VERSION;
